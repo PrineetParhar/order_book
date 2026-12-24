@@ -1,0 +1,9 @@
+/build/
+/CMakeUserPresets.json
+*.o
+*.out
+*.swp
+*.swo
+*.swn
+*.swm
+*~

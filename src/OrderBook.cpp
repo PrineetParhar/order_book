@@ -1,0 +1,82 @@
+#include "OrderBook.hpp"
+#include "Order.hpp"
+#include <algorithm>
+
+std::vector<Trade> OrderBook::add(Order order) {
+    std::vector<Trade> trades;
+
+    if (order.quantity <= 0 || id_map_.count(order.id)) {
+        return trades;
+    }
+
+    auto match = [&](auto& opposite) {
+        while (order.quantity > 0 && opposite.begin() != opposite.end()) {
+            auto it = opposite.begin();
+            if (order.type == OrderType::Limit) {
+                if (order.side == Side::Buy && it->first > order.price) {
+                    break;
+                } else if (order.side == Side::Sell && order.price > it->first) {
+                    break;
+                }
+            } 
+
+            Order &fr = it->second.front();
+            Quantity fill = std::min(order.quantity, fr.quantity); 
+            
+            Trade trade{order.id, fr.id, it->first, fill};
+            trades.push_back(trade);
+
+            fr.quantity -= fill;
+            order.quantity -= fill;
+
+            if (fr.quantity == 0) {
+                id_map_.erase(fr.id);
+                it->second.pop_front();
+            }
+
+            if (it->second.size() == 0) {
+                opposite.erase(it);
+            }
+        }
+    };
+
+    if (order.side == Side::Buy) {
+        match(asks_);
+    } else {
+        match(bids_);
+    }
+
+    if (order.type == OrderType::Limit && order.quantity > 0) {
+        if (order.side == Side::Buy) {
+            auto &level = bids_[order.price];
+            level.push_back(order);
+            id_map_[order.id] = std::prev(level.end());
+        } else {
+            auto &level = asks_[order.price];
+            level.push_back(order);
+            id_map_[order.id] = std::prev(level.end());
+        }
+    }
+
+    return trades;
+}
+
+bool OrderBook::cancel(std::uint64_t id) {
+    auto found = id_map_.find(id);
+    if (found == id_map_.end()) return false;
+
+    auto it = found->second;
+    if (it->side == Side::Buy) {
+        auto level = bids_.find(it->price);
+        level->second.erase(it);
+        if (level->second.empty()) bids_.erase(level);
+    } else {
+        auto level = asks_.find(it->price);
+        level->second.erase(it);
+        if (level->second.empty()) asks_.erase(level);
+    }
+
+    id_map_.erase(found);
+    return true;
+}
+
