@@ -7,7 +7,7 @@ using Price = std::int64_t;
 using Quantity = std::int64_t;
 
 enum class Side { Buy, Sell };
-enum class OrderType { Limit, Market };
+enum class OrderType { GoodTillCancel, FillAndKill, FillOrKill, Market };
 
 struct Order {
     std::uint64_t id;

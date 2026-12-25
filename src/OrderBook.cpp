@@ -12,7 +12,7 @@ std::vector<Trade> OrderBook::add(Order order) {
     auto match = [&](auto& opposite) {
         while (order.quantity > 0 && opposite.begin() != opposite.end()) {
             auto it = opposite.begin();
-            if (order.type == OrderType::Limit) {
+            if (order.type != OrderType::Market) {
                 if (order.side == Side::Buy && it->first > order.price) {
                     break;
                 } else if (order.side == Side::Sell && order.price > it->first) {
@@ -22,7 +22,7 @@ std::vector<Trade> OrderBook::add(Order order) {
 
             Order &fr = it->second.front();
             Quantity fill = std::min(order.quantity, fr.quantity); 
-            
+
             Trade trade{order.id, fr.id, it->first, fill};
             trades.push_back(trade);
 
@@ -40,13 +40,43 @@ std::vector<Trade> OrderBook::add(Order order) {
         }
     };
 
+    auto check_if_enough = [&](const auto &opposite) {
+        Quantity needed = order.quantity; 
+        
+        for (const auto &[price, orders] : opposite) {
+            if (order.side == Side::Buy && price > order.price) {
+                break;
+            } else if (order.side == Side::Sell && order.price > price) {
+                break;
+            }
+
+            for (const auto &resting : orders) {
+                if (resting.quantity >= needed) return true;
+                needed -= resting.quantity;
+            }
+        }
+
+        return false;
+    };
+
+    if (order.type == OrderType::FillOrKill) {
+        bool enough;
+        if (order.side == Side::Buy) {
+            enough = check_if_enough(asks_);
+        } else {
+            enough = check_if_enough(bids_);
+        }
+
+        if (!enough) return trades;
+    }
+
     if (order.side == Side::Buy) {
         match(asks_);
     } else {
         match(bids_);
     }
 
-    if (order.type == OrderType::Limit && order.quantity > 0) {
+    if (order.type == OrderType::GoodTillCancel && order.quantity > 0) {
         if (order.side == Side::Buy) {
             auto &level = bids_[order.price];
             level.push_back(order);
