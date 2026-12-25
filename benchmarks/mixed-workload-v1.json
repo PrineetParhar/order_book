@@ -1,0 +1,57 @@
+{
+  "workload_version": 1,
+  "source_url": "https://php.lobsterdata.com/info/sample/LOBSTER_SampleFile_AMZN_2012-06-21_10.zip",
+  "archive_sha256": "5cff62a609b27aef82285382ad646c4c2facc0a692a60bedda633de64c4aa54f",
+  "message_file": "AMZN_2012-06-21_34200000_57600000_message_10.csv",
+  "book_file": "AMZN_2012-06-21_34200000_57600000_orderbook_10.csv",
+  "source_event_counts": {
+    "5": 2445,
+    "1": 131954,
+    "4": 8974,
+    "3": 123458,
+    "2": 2917
+  },
+  "excluded_source_rows": {
+    "5": 2445
+  },
+  "eligible_template_count": 267303,
+  "seed": 20261224,
+  "initial_orders": 2000,
+  "warmup_operations": 20000,
+  "measured_operations": 200000,
+  "median_historical_spread": 1300,
+  "synthetic_anchor": 2240000,
+  "measured_counts": {
+    "L": 98488,
+    "source_1": 98488,
+    "buy": 97270,
+    "cancel_hits": 90980,
+    "trades": 12989,
+    "filled_quantity": 565277,
+    "discarded_market_quantity": 40667,
+    "limits_that_traded": 1369,
+    "sell": 102730,
+    "M": 6877,
+    "source_4": 6877,
+    "C": 94635,
+    "source_3": 92409,
+    "source_2": 2226
+  },
+  "active_orders_after_measured_operations": {
+    "min": 0,
+    "median": 33.0,
+    "max": 228,
+    "final": 87
+  },
+  "operations_sha256": "757ee42057c5e0d2819ba9939bc90658ba62fcb4f184cc4a2757fa43cd03f0fb",
+  "generator_sha256": "0d75483e33f9c5d9fc13af565fe343676fec25bf38088b0c0a7af457888ed566",
+  "rules": [
+    "Independent sampling with replacement of eligible event tuples; chronology and arrival gaps not retained.",
+    "Types 2 and 3 become full cancellations of uniformly selected live synthetic IDs on the sampled side; no-side orders yields a miss.",
+    "Type 4 becomes one market submission per sampled execution; original aggressor orders cannot be recovered.",
+    "Type 1 retains joint side, size, and signed distance from previous same-side best quote; distance applied to evolving synthetic quotes.",
+    "Initial book has 1000 orders per side; samples size/distance from limits pooled across sides; negative distances clamped only for initial seeding.",
+    "Missing synthetic quote uses opposite quote plus historical median spread, or the fixed anchor if both sides empty.",
+    "No historical IDs, partial reductions, hidden orders, auctions, halts, or historical book reconstruction."
+  ]
+}

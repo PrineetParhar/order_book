@@ -1,0 +1,118 @@
+{
+  "timestamp_utc": "2026-12-25_00-08-15_UTC",
+  "status": "passed",
+  "cpu": "AMD Ryzen 7 7735HS with Radeon Graphics",
+  "logical_cpus": 16,
+  "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+  "python": "3.12.3",
+  "compile_commands": [
+    "/usr/bin/c++ -I/home/pparhar2/order_book/include -I/home/pparhar2/order_book/tests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -o CMakeFiles/order_book_mixed.dir/benchmarks/mixed.cpp.o -c /home/pparhar2/order_book/benchmarks/mixed.cpp",
+    "/usr/bin/c++ -I/home/pparhar2/order_book/include -I/home/pparhar2/order_book/tests -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -o CMakeFiles/order_book_mixed.dir/src/OrderBook.cpp.o -c /home/pparhar2/order_book/src/OrderBook.cpp"
+  ],
+  "binary_sha256": "a0298bd1fc2b4a509d66090f7e0345ef1501ad4728d6aa458bfc2589c5c9d882",
+  "git_head": "935660f2b32617bf15195f081e0241572f37bf32",
+  "git_status": "M .gitignore\n M CMakeLists.txt\n M Makefile\n M README.md\n M src/main.cpp\n?? benchmarks/\n?? tests/",
+  "source_sha256": {
+    "CMakeLists.txt": "a8622073d16ecee512d962087fbd61b70f8bc3fadc4244783444083ace66f8cc",
+    "Makefile": "392b749f682bb155335095b25dfc42b6584e7c44654273d3650195f26b7c32e0",
+    "include/Order.hpp": "41f8b7fbc9cf1ae878e1e61f19d5432def62c6efd45b02863012ab59116f3210",
+    "include/OrderBook.hpp": "4d0f32fa1fc4f501c9aaf3cba51e29487cc818bb4996468299339a4732873d0c",
+    "src/OrderBook.cpp": "bffb2e03f778ce87d7d13ed40af0489284be63712e32ddce6f9dfa8baebd8f84",
+    "src/main.cpp": "93ecf8ab2f8edd9d383d9745d300830e9f8b69ca6d386ebc39ee8ab77f5d84d7",
+    "tests/ReferenceBook.hpp": "935a1c103f4a6b96f8a6ee3bad54c245adf004b93b5c319046f9491927f82232",
+    "tests/ReferenceBookTests.cpp": "5c71230efd79b986cee4d018a82e6897272cbb917a5315845cd36b1dc64a1924",
+    "tests/ReferenceBookTests.hpp": "5536123a1fcd0d3fda49fa8ac89a1e32cf7e0230e3ea7e6c780c66196fec3720",
+    "benchmarks/behaviors.cpp": "1358eba3d9a8e5f8249fa4ae28e58c0121d0d8fbca9e2ec4a983441de6d01723",
+    "benchmarks/mixed.cpp": "ae2a1ff67340b5353a7eece5d45e8113438c07d33cbb12ca64e27f7601a7a035",
+    "benchmarks/prepare_mixed.py": "0d75483e33f9c5d9fc13af565fe343676fec25bf38088b0c0a7af457888ed566",
+    "benchmarks/run_behaviors.py": "0bbf9a43754812bb20b3b48b43df5cd1ca40c701c4f41273ca360faf924a90bc",
+    "benchmarks/run_mixed.py": "3d963d55bbf64251389410fd9ac4e5d7ff7391515b96eb0344a24e007d58bc98"
+  },
+  "workload": {
+    "workload_version": 1,
+    "source_url": "https://php.lobsterdata.com/info/sample/LOBSTER_SampleFile_AMZN_2012-06-21_10.zip",
+    "archive_sha256": "5cff62a609b27aef82285382ad646c4c2facc0a692a60bedda633de64c4aa54f",
+    "message_file": "AMZN_2012-06-21_34200000_57600000_message_10.csv",
+    "book_file": "AMZN_2012-06-21_34200000_57600000_orderbook_10.csv",
+    "source_event_counts": {
+      "5": 2445,
+      "1": 131954,
+      "4": 8974,
+      "3": 123458,
+      "2": 2917
+    },
+    "excluded_source_rows": {
+      "5": 2445
+    },
+    "eligible_template_count": 267303,
+    "seed": 20261224,
+    "initial_orders": 2000,
+    "warmup_operations": 20000,
+    "measured_operations": 200000,
+    "median_historical_spread": 1300,
+    "synthetic_anchor": 2240000,
+    "measured_counts": {
+      "L": 98488,
+      "source_1": 98488,
+      "buy": 97270,
+      "cancel_hits": 90980,
+      "trades": 12989,
+      "filled_quantity": 565277,
+      "discarded_market_quantity": 40667,
+      "limits_that_traded": 1369,
+      "sell": 102730,
+      "M": 6877,
+      "source_4": 6877,
+      "C": 94635,
+      "source_3": 92409,
+      "source_2": 2226
+    },
+    "active_orders_after_measured_operations": {
+      "min": 0,
+      "median": 33.0,
+      "max": 228,
+      "final": 87
+    },
+    "operations_sha256": "757ee42057c5e0d2819ba9939bc90658ba62fcb4f184cc4a2757fa43cd03f0fb",
+    "generator_sha256": "0d75483e33f9c5d9fc13af565fe343676fec25bf38088b0c0a7af457888ed566",
+    "rules": [
+      "Independent sampling with replacement of eligible event tuples; chronology and arrival gaps not retained.",
+      "Types 2 and 3 become full cancellations of uniformly selected live synthetic IDs on the sampled side; no-side orders yields a miss.",
+      "Type 4 becomes one market submission per sampled execution; original aggressor orders cannot be recovered.",
+      "Type 1 retains joint side, size, and signed distance from previous same-side best quote; distance applied to evolving synthetic quotes.",
+      "Initial book has 1000 orders per side; samples size/distance from limits pooled across sides; negative distances clamped only for initial seeding.",
+      "Missing synthetic quote uses opposite quote plus historical median spread, or the fixed anchor if both sides empty.",
+      "No historical IDs, partial reductions, hidden orders, auctions, halts, or historical book reconstruction."
+    ]
+  },
+  "measurement": {
+    "trials": 5,
+    "separate_latency_and_throughput_replays": true,
+    "latency_excludes_result_destruction_and_checksum": true,
+    "throughput_includes_result_destruction_and_checksum": true,
+    "warmup_repeated_for_every_replay": true,
+    "timestamp_gaps_replayed": false,
+    "reference_validation_timed": false,
+    "clock_overhead_subtracted": false,
+    "cpu_pinned_by_runner": false
+  }
+}

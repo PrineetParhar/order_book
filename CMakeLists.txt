@@ -9,12 +9,28 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_executable(order_book
     src/main.cpp
     src/OrderBook.cpp
+    tests/ReferenceBookTests.cpp
     include/OrderBook.hpp
 )
-target_include_directories(order_book PRIVATE include)
+target_include_directories(order_book PRIVATE include tests)
+
+# A separate, opt-in executable: correctness tests still run with make run.
+add_executable(order_book_behaviors EXCLUDE_FROM_ALL
+    benchmarks/behaviors.cpp
+    src/OrderBook.cpp
+)
+target_include_directories(order_book_behaviors PRIVATE include)
+
+add_executable(order_book_mixed EXCLUDE_FROM_ALL
+    benchmarks/mixed.cpp
+    src/OrderBook.cpp
+)
+target_include_directories(order_book_mixed PRIVATE include tests)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(order_book PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(order_book_behaviors PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(order_book_mixed PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 option(ENABLE_SANITIZERS "Enable address and undefined behavior sanitizers" OFF)
