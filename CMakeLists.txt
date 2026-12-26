@@ -10,6 +10,7 @@ add_executable(order_book
     src/main.cpp
     src/OrderBook.cpp
     tests/ReferenceBookTests.cpp
+    tests/ModifyTests.cpp
     include/OrderBook.hpp
 )
 target_include_directories(order_book PRIVATE include tests)

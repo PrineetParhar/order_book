@@ -66,7 +66,7 @@ std::vector<Operation> load(const std::string& path) {
         require(side == 1 || side == -1, "Invalid side");
         require(kind == 'C' || (quantity > 0 && (kind == 'M' || price > 0)), "Invalid add fields");
         operations.push_back({phase, kind, {id, side == 1 ? Side::Buy : Side::Sell,
-                                          price, quantity, kind == 'M' ? OrderType::Market : OrderType::Limit}});
+                                          price, quantity, kind == 'M' ? OrderType::Market : OrderType::GoodTillCancel}});
     }
     require(!operations.empty() && last_phase == 2, "No measured operations");
     return operations;

@@ -110,3 +110,21 @@ bool OrderBook::cancel(std::uint64_t id) {
     return true;
 }
 
+std::vector<Trade> OrderBook::modify(std::uint64_t id, Price newPrice, Quantity newQuantity) {
+    std::vector<Trade> trades;
+    auto found = id_map_.find(id);
+    if (found == id_map_.end() || newQuantity <= 0) return trades;
+
+    auto it = found->second;
+    if (it->quantity == newQuantity && it->price == newPrice) return trades;
+    
+    if (it->price == newPrice && newQuantity < it->quantity) {
+        it->quantity = newQuantity;
+        return trades;
+    }
+
+    const Side side = it->side;
+    cancel(id);
+
+    return add(Order{id, side, newPrice, newQuantity, OrderType::GoodTillCancel});
+}
