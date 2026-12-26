@@ -212,6 +212,110 @@ replay. The [initial trial results](benchmarks/mixed-baseline-trials.csv) and
 comparison after optimizations; repeat runs reuse the same operation file and
 verify its hash.
 
+## Baseline benchmark with modify
+
+Build ahead of time (does not run the benchmark):
+
+```bash
+make build-baseline
+```
+
+Close background applications, let the machine settle, then run:
+
+```bash
+make bench-baseline
+```
+
+The run command does not compile anything. It refuses a missing or stale build.
+The separate `build/baseline` executable uses C++20, `-O3 -DNDEBUG`, and no
+sanitizers. No data download is needed.
+
+The seed is `20261226`. Every shuffled block of 100 operations contains exactly
+60 GTC orders, 4 fill-and-kill orders, 3 fill-or-kill orders, 3 market orders,
+25 cancels, and 5 modifies. Buy and sell have equal probability; new quantities
+are 1–20. Cancels and modifies target live orders 90% of the time when available,
+otherwise unknown IDs. Modifies choose equally between same-price reduction,
+same-price increase, and a newly sampled price/quantity. Reducing a quantity of
+one is a no-op. This is a synthetic steady-size workload, not an exchange replay.
+
+Generation replays a shadow book and stores every operation in a vector before
+timing. The generation-only controller targets **75,000 resting orders** without
+changing the operation mix or inserting extra, uncounted replenishment calls:
+
+- At or below the target, GTC orders are passive. Prices are clustered on each
+  side of 10,000 ticks, at distance `1 + U(0,249) + U(0,249)`, and clamped to avoid
+  crossing the best opposite price.
+- Above the target, GTC orders cross at the best opposite price. Quantity is
+  capped at the available quantity there so the order fills without a remainder.
+- FAK/FOK prices are within +/-10 ticks of the best opposite price, allowing both
+  fills and rejects. New modify prices follow a triangular distribution around
+  10,000 ticks, within +/-500 ticks. Market orders remain market orders.
+
+Each pass starts from a fresh 75,000-order noncrossing prefill (37,500 per side),
+then replays 100,000 warmup operations and 2,000,000 measured operations. Generation
+records total/bid/ask order counts and occupied bid/ask price levels after warmup
+and every 100,000 measured operations. It also records actual per-operation
+minimum/maximum size, minimum level counts, and passive/aggressive GTC counts.
+This distinguishes order depth from the number of tree nodes in the price maps.
+The controller is never run inside a measured replay.
+
+Before timing, validation rejects workloads that leave 74,000–76,000 resting
+orders, have fewer than 20,000 orders on either side, or fall below 100 occupied
+price levels on either side during measurement. A final untimed drain verifies
+tracked live IDs, prices, sides, and quantities against the shadow book. For a
+validation-only run, without timing trials:
+
+```bash
+make validate-baseline
+```
+
+This saves the full checkpoints to `build/baseline/workload-validation.csv`.
+
+Five trials each use separate latency and throughput replays, alternating their
+order. Latency uses `steady_clock`, preallocated sample vectors, and nearest-rank
+p50/p99/p99.9 per operation type and overall. Successful and unknown-ID cancels
+have separate latency rows (`cancel_valid` and `cancel_unknown`); use
+`cancel_valid` for the cancellation headline. `cancel_all` retains the combined
+view. Each pass has 1,200,000 GTC, 80,000 FAK, 60,000 FOK, 60,000 market,
+500,000 cancel, and 100,000 modify samples. An empty timed body reports clock
+pair overhead with the same sampling pattern; it is not subtracted. Latency
+includes dispatch and the call, excluding returned-result destruction and
+checksum work. Throughput includes dispatch, result destruction, and checksum
+work, with only one start/end clock pair around the entire measured loop.
+Each replay's trades and cancellation results must match generation totals and
+checksum. This is a replay-consistency check; independent correctness testing
+remains `make stress`.
+
+A third, separate diagnostic replay per trial collects actual returned results
+in batches of 4,096 outside timing. It times checksum iteration and destruction
+of those results separately, reporting each cost per operation (including
+operations with empty results). This estimates result-handling cost; holding
+results in batches changes cache/allocator conditions, so these numbers are not
+subtracted from throughput. The main throughput pass still consumes and destroys
+each result immediately. All three passes use fresh books and identical warmup.
+
+This is workload version 3. The steady-size controller and price distribution change the workload
+hash, so older baseline results are not direct before/after comparisons. Five
+trials measure 20 million operations across latency and throughput, plus 10
+million operations in the diagnostic passes, with setup/warmup additional.
+Longer samples improve tail resolution but do not remove scheduler noise or
+prove real-world representativeness. No CPU isolation is performed. Quote measured
+latencies as including the measured timer overhead; subtracting the empty-timer
+median does not recover an exact engine-only percentile.
+
+Results are saved under `benchmark-results/baseline/<UTC timestamp>_run-NNN/`:
+
+- `results.csv`: all trial metrics, book sizes, workload hash, and median/min/max
+  across five trials, with CPU, compiler/version, exact compile commands, and mix.
+- `trials.csv`: raw measurements before summary aggregation.
+- `metadata.json`: machine/build/workload details, binary hash, Git state,
+  measurement boundaries, all workload/depth checkpoints, and completion status.
+- `run.log`: progress and errors.
+
+Summary percentiles are medians of per-trial percentiles, not pooled samples.
+The min/max rows show spread. Timing results go to files; the terminal prints
+their location. CPU affinity and power settings are not changed.
+
 ## Save changes to GitHub
 
 From the project directory:
