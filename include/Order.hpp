@@ -9,7 +9,6 @@ using Quantity = std::int64_t;
 
 enum class Side { Buy, Sell };
 enum class OrderType { GoodTillCancel, FillAndKill, FillOrKill, Market };
-enum class State { Empty, Occupied, Deleted };
 
 struct Order {
     std::uint64_t id;
@@ -29,7 +28,6 @@ struct Trade {
 };
 
 struct Slot {
-    std::uint64_t id;
-    std::list<Order>::iterator order;
-    State state = State::Empty;
+    std::uint64_t id = 0;
+    OrderIterator order{};
 };

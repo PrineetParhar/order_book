@@ -12,7 +12,7 @@ public:
 
     std::vector<Trade> add(Order incoming) {
         std::vector<Trade> trades;
-        if (incoming.quantity <= 0) return trades;
+        if (incoming.id == 0 || incoming.quantity <= 0) return trades;
 
         // IDs must be unique among currently resting orders.
         for (const Order& resting : orders_) {

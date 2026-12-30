@@ -3,7 +3,6 @@
 #include "Order.hpp"
 #include <vector>
 #include <map>
-#include <unordered_map>
 #include <optional>
 
 class OrderBook {
@@ -16,10 +15,15 @@ public:
 private:
     std::map<Price, std::list<Order>, std::greater<Price>> bids_;
     std::map<Price, std::list<Order>> asks_;
-    std::unordered_map<std::uint64_t, std::list<Order>::iterator> id_map_;
     std::vector<Slot> slots;
 
-    std::size_t get_index_(std::uint64_t id);
+    std::size_t live_count = 0;
+    unsigned hash_shift_;
+
+    std::size_t get_index_(std::uint64_t id) const;
+    void rehash_(std::size_t capacity);
+    void ensure_capacity_();
     std::size_t find_empty_slot_(std::uint64_t id);
     std::optional<OrderIterator> find_order_(std::uint64_t id);
+    void erase_order_(std::uint64_t id);
 };

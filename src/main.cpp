@@ -2,6 +2,7 @@
 #include "OrderBook.hpp"
 #include "ReferenceBookTests.hpp"
 #include "ModifyTests.hpp"
+#include "SlotTableTests.hpp"
 #include <cassert>
 
 namespace {
@@ -122,6 +123,7 @@ int main() {
     test_market_empty_opposite_side(Side::Sell);
     test_reference_book();
     test_modify();
+    test_slot_table();
 
     return 0;
 }
